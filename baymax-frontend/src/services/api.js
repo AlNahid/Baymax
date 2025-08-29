@@ -122,6 +122,25 @@ export const medicineAPI = {
       }),
     });
   },
+  
+    // Log API
+    getMedicineLogs: async () => {
+      return apiRequest('/medicine-log', { 
+        method: 'GET' 
+      });
+    },
+    addMedicineLog: async (medicineId, timeOfDay) => {
+      return apiRequest('/medicine-log/add', {
+        method: 'POST',
+        body: JSON.stringify({ medicineId, timeOfDay })
+      });
+    },
+    removeMedicineLog: async (medicineId, timeOfDay) => {
+      return apiRequest('/medicine-log/remove', {
+        method: 'DELETE',
+        body: JSON.stringify({ medicineId, timeOfDay })
+      });
+    },
 };
 
 // Contact API functions

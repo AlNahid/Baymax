@@ -9,6 +9,7 @@ import UpdateMedicine from './pages/UpdateMedicine';
 import Profile from './pages/Profile';
 import ProfileManagement from './pages/ProfileManagement';
 import Contacts from './pages/Contacts';
+import MedicineLog from './pages/MedicineLog';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 // Main App Component with Authentication
@@ -62,6 +63,8 @@ function AppContent() {
         return <ProfileManagement currentPage={currentPage} setCurrentPage={setCurrentPage} />;
       case 'contacts':
         return <Contacts currentPage={currentPage} setCurrentPage={setCurrentPage} />;
+      case 'medicine-log':
+        return <MedicineLog />;
       default:
         return <Home currentPage={currentPage} setCurrentPage={setCurrentPage} />;
     }

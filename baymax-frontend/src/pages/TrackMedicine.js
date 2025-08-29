@@ -155,7 +155,7 @@ const TrackMedicine = ({ currentPage, setCurrentPage, setSelectedMedicineId }) =
                   <div className="medicine-content">
                     <div className="medicine-name-section">
                       <h3>{medicine.name}</h3>
-                      <span>{medicine.dose}</span>
+                      <span>{medicine.dose}mg</span>
                       
                       <div className="progress-section">
                         <span>Program progress</span>

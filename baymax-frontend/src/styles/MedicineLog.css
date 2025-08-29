@@ -1,0 +1,41 @@
+.medicine-log-page {
+	max-width: 700px;
+	margin: 40px auto;
+	background: #fff;
+	border-radius: 8px;
+	box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+	padding: 32px;
+}
+
+.medicine-log-page h1 {
+	text-align: center;
+	margin-bottom: 24px;
+	color: #2d3a4a;
+}
+
+.medicine-log-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-top: 16px;
+}
+
+.medicine-log-table th, .medicine-log-table td {
+	border: 1px solid #e0e0e0;
+	padding: 16px 32px;
+	text-align: left;
+}
+
+.medicine-log-table th {
+	background: #f5f7fa;
+	color: #2d3a4a;
+}
+
+.medicine-log-table tr:nth-child(even) {
+	background: #f9fbfc;
+}
+
+.error {
+	color: #d32f2f;
+	text-align: center;
+	margin-top: 16px;
+}

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './Navigation.css';
 
-const Navigation = ({ currentPage, setCurrentPage }) => {
+const Navigation = ({ currentPage, setCurrentPage, notifications = [] }) => {
+  const [showDropdown, setShowDropdown] = useState(false);
   const handleNavigation = (page) => {
     if (setCurrentPage) {
       setCurrentPage(page);
@@ -44,12 +45,29 @@ const Navigation = ({ currentPage, setCurrentPage }) => {
             Profile
           </button>
         </div>
-        <div className="nav-notification">
-          <button className="notification-btn">
-            <span className="notification-icon">🔔</span>
-            <span className="notification-badge"></span>
-          </button>
-        </div>
+        {currentPage === 'home' && (
+          <div className="nav-notification">
+            <button className="notification-btn" onClick={() => setShowDropdown(!showDropdown)}>
+              <span className="notification-icon">🔔</span>
+              {notifications.length > 0 && (
+                <span className="notification-badge">{notifications.length}</span>
+              )}
+            </button>
+            {showDropdown && (
+              <div className="notification-dropdown">
+                {notifications.length === 0 ? (
+                  <div className="notification-empty">No notifications</div>
+                ) : (
+                  <ul>
+                    {notifications.map((notif, idx) => (
+                      <li key={idx} className={`notification-item ${notif.type}`}>{notif.message}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </nav>
   );

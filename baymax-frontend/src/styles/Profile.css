@@ -87,8 +87,7 @@
   gap: 15px;
 }
 
-/* Button Shared Styles */
-.profile-management-button, .contacts-button, .logout-button {
+.profile-management-button, .contacts-button, .logout-button, .medicine-log-button {
   color: white;
   border: none;
   border-radius: 15px;
@@ -102,6 +101,16 @@
   gap: 10px;
 }
 
+.medicine-log-button {
+  background: linear-gradient(135deg, #009933, #009933);
+  box-shadow: 0 4px 15px rgba(255, 152, 0, 0.2);
+}
+
+.medicine-log-button:hover {
+  background: linear-gradient(135deg, #009933, #009933);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(67, 233, 123, 0.15);
+}
 .profile-management-button {
   background: linear-gradient(135deg, #4A90E2, #357ABD);
   box-shadow: 0 4px 15px rgba(74, 144, 226, 0.2);

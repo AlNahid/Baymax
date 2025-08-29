@@ -7,6 +7,7 @@ require('dotenv').config();
 const authRoutes = require('./routes/auth');
 const medicineRoutes = require('./routes/medicines');
 const contactRoutes = require('./routes/contacts');
+const medicineLogRoutes = require('./routes/medicineLog');
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.get('/api/health', (req, res) => res.json({ status: 'OK', message: 'Baymax B
 app.use('/api/auth', authRoutes);
 app.use('/api/medicines', medicineRoutes);
 app.use('/api/contacts', contactRoutes);
+app.use('/api/medicine-log', medicineLogRoutes);
 
 // Database connection
 mongoose.connect(process.env.MONGODB_URI)

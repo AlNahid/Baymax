@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Navigation from '../components/Navigation/Navigation';
 import { medicineAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import '../styles/Home.css';
 
 const Home = ({ currentPage, setCurrentPage }) => {
-  const [currentDate] = useState(new Date());
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const prevDateRef = useRef(currentDate.toDateString());
   const { user } = useAuth();
   const [medications, setMedications] = useState({
     morning: [],
@@ -14,10 +15,48 @@ const Home = ({ currentPage, setCurrentPage }) => {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [notifications, setNotifications] = useState([]);
+  const pollRef = useRef();
+  const midnightRef = useRef();
 
   // Fetch medicines from backend
+  // Notification logic
+  const getNotificationMessages = (medications) => {
+    const now = new Date();
+    const todayStr = now.toISOString().split('T')[0];
+    const notifSet = new Set();
+    const notifArr = [];
+    ['morning', 'noon', 'night'].forEach(slot => {
+      medications[slot].forEach(med => {
+        if (med.isCompleted) return;
+        // Missed dose: not taken, scheduled time passed
+        let slotHour = slot === 'morning' ? 8 : slot === 'noon' ? 13 : 20;
+        let slotDate = new Date(now);
+        slotDate.setHours(slotHour, 0, 0, 0);
+        if (!med.taken && now > slotDate) {
+          const msg = `Missed dose: ${med.name} (${slot})`;
+          if (!notifSet.has(msg)) {
+            notifSet.add(msg);
+            notifArr.push({ type: 'missed', message: msg, time: slotDate });
+          }
+        }
+        // Upcoming dose: not taken, scheduled time in future, nearest only
+        if (!med.taken && now <= slotDate) {
+          const msg = `Upcoming dose: ${med.name} (${slot}) at ${slotDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+          if (!notifSet.has(msg)) {
+            notifSet.add(msg);
+            notifArr.push({ type: 'upcoming', message: msg, time: slotDate });
+          }
+        }
+      });
+    });
+    // Sort: missed first, then upcoming by time
+    notifArr.sort((a, b) => a.time - b.time);
+  return notifArr;
+  };
+
   useEffect(() => {
-  const fetchMedicines = async () => {
+    const fetchMedicines = async () => {
     try {
       setLoading(true);
       setError('');
@@ -86,7 +125,8 @@ const Home = ({ currentPage, setCurrentPage }) => {
         }
       });
       
-      setMedications(groupedMeds);
+  setMedications(groupedMeds);
+  setNotifications(getNotificationMessages(groupedMeds));
     } catch (error) {
       setError(`Failed to load medicines: ${error.message}`);
     } finally {
@@ -94,12 +134,33 @@ const Home = ({ currentPage, setCurrentPage }) => {
     }
   };
 
-  if (user) {
-    fetchMedicines();
-  } else {
-    setLoading(false);
-  }
-}, [user]);
+    if (user) {
+      fetchMedicines();
+      // Poll every 1 minute
+      if (!pollRef.current) {
+  pollRef.current = setInterval(fetchMedicines, 60000);
+      }
+      // Set up midnight timer
+      if (!midnightRef.current) {
+        const now = new Date();
+        const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+        const msUntilMidnight = nextMidnight - now;
+        midnightRef.current = setTimeout(() => {
+          setCurrentDate(new Date());
+          prevDateRef.current = new Date().toDateString();
+          fetchMedicines();
+          // Set up next midnight timer
+          midnightRef.current = null;
+        }, msUntilMidnight);
+      }
+    } else {
+      setLoading(false);
+    }
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+      if (midnightRef.current) clearTimeout(midnightRef.current);
+    };
+  }, [user]);
 
   const formatDate = (date) => {
     return date.toLocaleDateString('en-US', {
@@ -132,7 +193,6 @@ const Home = ({ currentPage, setCurrentPage }) => {
       // Update UI immediately - update remaining count for ALL instances of this medicine
       setMedications(prev => {
         const updated = { ...prev };
-        
         // Update all time slots for this medicine
         ['morning', 'noon', 'night'].forEach(slot => {
           updated[slot] = prev[slot].map(med => {
@@ -146,12 +206,18 @@ const Home = ({ currentPage, setCurrentPage }) => {
             return med;
           });
         });
-        
         return updated;
       });
 
       // Record the intake in backend
       await medicineAPI.recordIntake(medicineId, timeOfDay, newTakenStatus, count);
+
+      // Update medicine log
+      if (newTakenStatus) {
+        await medicineAPI.addMedicineLog(medicineId, timeOfDay);
+      } else {
+        await medicineAPI.removeMedicineLog(medicineId, timeOfDay);
+      }
 
     } catch (error) {
       setError(`Failed to record medicine intake: ${error.message}`);
@@ -194,7 +260,7 @@ const Home = ({ currentPage, setCurrentPage }) => {
                     )}
                     <p className="medicine-remaining">
                       {med.remaining} pills remaining
-                      {med.remaining <= 7 && med.remaining > 0 && !isCompleted && <span className="low-stock"> ⚠️ Low stock</span>}
+                      {med.remaining <= 5 && med.remaining > 0 && !isCompleted && <span className="low-stock"> ⚠️ Low stock</span>}
                       {isOutOfStock && !isCompleted && <span className="out-of-stock-warning"> ❌ Out of stock</span>}
                     </p>
                   </div>
@@ -222,7 +288,7 @@ const Home = ({ currentPage, setCurrentPage }) => {
 
   return (
     <div className="home-container">
-      <Navigation currentPage={currentPage} setCurrentPage={setCurrentPage} />
+  <Navigation currentPage={currentPage} setCurrentPage={setCurrentPage} notifications={notifications} />
       
       <div className="home-content">
         <div className="date-header">

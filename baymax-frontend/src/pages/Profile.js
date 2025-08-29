@@ -46,6 +46,12 @@ const Profile = ({ currentPage, setCurrentPage }) => {
               Contacts
             </button>
             <button 
+              className="medicine-log-button"
+              onClick={() => setCurrentPage('medicine-log')}
+            >
+              Medicine Log
+            </button>
+            <button 
               className="logout-button"
               onClick={handleLogout}
             >
